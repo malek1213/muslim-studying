@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#030a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>نصائح الحكيم - مركز الدراسة</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 25%), linear-gradient(180deg, #030a0f 0%, #071116 40%, #051214 100%); color: #e8f6ef; }
+    .neon-card { background: rgba(2, 12, 17, 0.9); border: 1px solid rgba(57, 255, 20, 0.16); box-shadow: 0 0 35px rgba(57, 255, 20, 0.08); backdrop-filter: blur(18px); }
+    .neon-text { color: #39FF14; text-shadow: 0 0 12px #39FF14; }
+    .glow-button { border: 1px solid rgba(57, 255, 20, 0.35); box-shadow: 0 0 20px rgba(57, 255, 20, 0.14); }
+    .panel { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .panel:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0, 255, 0, 0.12); }
+    .active-tab { border-inline-end: 3px solid #39FF14; color: #39FF14; }
+    .message-bubble { margin-bottom: 10px; padding: 14px; border-radius: 22px; animation: fadeIn 0.35s ease-out; }
+    .message-bubble.own { background: rgba(57, 255, 20, 0.14); border: 1px solid rgba(57, 255, 20, 0.25); align-self: flex-end; }
+    .message-bubble.other { background: rgba(14, 18, 23, 0.95); border: 1px solid rgba(57, 255, 20, 0.1); align-self: flex-start; }
+    .message-time { opacity: 0.65; }
+    .chat-window { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .chat-messages { flex: 1; overflow-y: auto; padding-right: 4px; }
+    .error-pill { background: rgba(255, 59, 48, 0.12); border: 1px solid rgba(255, 59, 48, 0.28); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="min-h-screen lg:flex">
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 p-6 gap-6 neon-card mr-6 sticky top-0 h-screen">
+      <div class="text-right">
+        <h1 class="text-3xl font-extrabold neon-text">مركز الدراسة</h1>
+        <p class="text-sm text-slate-400 mt-2">شبكة دراسية عالمية ونصائح الحكيم</p>
+      </div>
+      <nav class="space-y-2">
+        <button data-tab="global" class="tab-btn w-full text-right px-4 py-3 rounded-xl active-tab">الشات العام</button>
+        <button data-tab="focus" class="tab-btn w-full text-right px-4 py-3 rounded-xl">التركيز</button>
+        <button data-tab="learn" class="tab-btn w-full text-right px-4 py-3 rounded-xl">طلب العلم</button>
+        <button data-tab="settings" class="tab-btn w-full text-right px-4 py-3 rounded-xl">الإعدادات</button>
+      </nav>
+      <div class="text-xs text-slate-400">جميع المستخدمين المتصلين بالتطبيق يمكنهم رؤية محادثة العالم مباشرة.</div>
+    </aside>
+
+    <main class="flex-1 p-6">
+      <div class="flex flex-col gap-6">
+        <div class="lg:hidden neon-card p-4 panel">
+          <div class="flex flex-wrap gap-2" role="tablist">
+            <button data-tab="global" class="tab-btn nav-btn px-4 py-3 rounded-2xl active-tab">الشات العام</button>
+            <button data-tab="focus" class="tab-btn nav-btn px-4 py-3 rounded-2xl">التركيز</button>
+            <button data-tab="learn" class="tab-btn nav-btn px-4 py-3 rounded-2xl">طلب العلم</button>
+            <button data-tab="settings" class="tab-btn nav-btn px-4 py-3 rounded-2xl">الإعدادات</button>
+          </div>
+        </div>
+        <section class="grid gap-4 lg:grid-cols-[1fr_320px]">
+          <div class="neon-card p-5 panel">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-slate-400">مرحباً بك يا طالب العلم</p>
+                <h2 class="text-2xl font-bold neon-text">لوحة التحكم النيونوية</h2>
+              </div>
+              <span class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-slate-900 text-green-300 text-xs border border-green-500/20"><i class="fa fa-satellite-dish"></i> متصل بالعالم</span>
+            </div>
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-right">
+              <div class="rounded-3xl bg-[#04120d] p-4 border border-green-500/10">
+                <p class="text-xs text-slate-400">XP</p>
+                <p class="mt-2 text-xl text-green-300 font-bold" id="profile-xp">0</p>
+              </div>
+              <div class="rounded-3xl bg-[#04120d] p-4 border border-green-500/10">
+                <p class="text-xs text-slate-400">جلسات</p>
+                <p class="mt-2 text-xl text-green-300 font-bold" id="profile-sessions">0</p>
+              </div>
+              <div class="rounded-3xl bg-[#04120d] p-4 border border-green-500/10">
+                <p class="text-xs text-slate-400">الورد اليومي</p>
+                <p class="mt-2 text-xl text-green-300 font-bold" id="profile-wird">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="neon-card p-5 panel">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-full bg-[#0b1f14] border border-green-500/20 flex items-center justify-center">
+                <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="32" r="30" fill="#0b1f14" stroke="#39FF14" stroke-width="2" />
+                  <path d="M18 30C18 22.268 24.268 16 32 16s14 6.268 14 14" stroke="#39FF14" stroke-width="3" stroke-linecap="round" />
+                  <path d="M18 34c0 8.837 7.163 16 16 16s16-7.163 16-16" stroke="#39FF14" stroke-width="3" stroke-linecap="round" />
+                  <path d="M16 22c0-2.5 7.25-10 16-10s16 7.5 16 10" stroke="#39FF14" stroke-width="3" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold neon-text">نصائح الحكيم</h3>
+                <p class="text-sm text-slate-400 mt-2">اضغط طلب نصيحة الحكيم لتحصل على حكمة متجددة من مكتبة نصائح واسعة.</p>
+              </div>
+            </div>
+            <textarea id="ai-question" rows="4" class="mt-4 w-full rounded-3xl bg-[#051114] border border-green-500/10 p-4 text-slate-100" placeholder="اكتب مجال النصيحة أو اختر نقاطك المهمة"></textarea>
+            <button id="ai-ask" class="mt-4 w-full rounded-3xl bg-gradient-to-r from-green-400 to-yellow-400 text-black font-bold py-3 glow-button">طلب نصيحة الحكيم</button>
+            <div class="mt-4 neon-card p-4 bg-[#03100d] border border-green-500/15 min-h-[160px]" id="ai-answer">اضغط الزر لتلقّي نصيحة من الحكيم.</div>
+          </div>
+        </section>
+
+        <section id="global" class="tab-content">
+          <div class="grid gap-6 xl:grid-cols-[520px_1fr]">
+            <div class="neon-card p-5 panel">
+              <h3 class="text-xl font-semibold neon-text">الشات العالمي</h3>
+              <p class="text-sm text-slate-400 mt-2">كل من يفتح التطبيق يمكنه التحدث فوراً.</p>
+              <div class="chat-window mt-5">
+                <div id="chat-feed" class="chat-messages pr-2"></div>
+                <div class="mt-4 grid gap-3 lg:grid-cols-[1fr_auto]">
+                  <textarea id="chat-input" rows="2" class="w-full rounded-3xl bg-[#051114] border border-green-500/10 p-4 text-slate-100" placeholder="اكتب رسالة الشات هنا..."></textarea>
+                  <button id="chat-send" class="rounded-3xl bg-green-400 text-black font-bold py-3 px-6 glow-button">أرسل</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="neon-card p-5 panel">
+              <h3 class="text-xl font-semibold neon-text">المنشورات العامة</h3>
+              <p class="text-sm text-slate-400 mt-2">شارك فائدة مباشرة عبر شبكة GunDB.</p>
+              <div class="mt-5 grid gap-3">
+                <input id="post-title" placeholder="عنوان المنشور" class="w-full rounded-3xl bg-[#051114] border border-green-500/10 p-4 text-slate-100" />
+                <input id="post-author" placeholder="اسمك" class="w-full rounded-3xl bg-[#051114] border border-green-500/10 p-4 text-slate-100" />
+                <textarea id="post-content" rows="4" placeholder="ماذا تريد أن تنشر؟" class="w-full rounded-3xl bg-[#051114] border border-green-500/10 p-4 text-slate-100"></textarea>
+                <button id="publish-post" class="rounded-3xl bg-gradient-to-r from-green-400 to-yellow-400 text-black font-bold py-3 glow-button">انشر عالميًا</button>
+              </div>
+              <div id="posts-feed" class="mt-5 space-y-4 max-h-[42vh] overflow-y-auto pr-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="focus" class="tab-content hidden">
+          <div class="neon-card p-5 panel">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-xl font-semibold neon-text">محراب التركيز</h3>
+                <p class="text-sm text-slate-400">جلسة تركيز قصيرة ومحفزة.</p>
+              </div>
+              <span class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-slate-900 text-green-300 text-xs border border-green-500/20">25 دقيقة تركيز</span>
+            </div>
+            <div class="rounded-[2rem] bg-[#041212] p-6 text-center border border-green-500/10">
+              <p class="text-5xl font-bold neon-text" id="focus-time">25:00</p>
+              <p class="text-slate-400 mt-2" id="focus-mode">وضع التركيز</p>
+            </div>
+            <div class="mt-5 grid grid-cols-5 gap-3 items-center">
+              <button id="focus-decrease" title="نقص 5 دقائق" class="py-3 rounded-3xl border border-green-500/10">-5m</button>
+              <button id="focus-start" class="py-3 rounded-3xl bg-green-400 text-black font-bold glow-button">ابدأ</button>
+              <button id="focus-pause" class="py-3 rounded-3xl border border-green-500/10">توقف</button>
+              <button id="focus-reset" class="py-3 rounded-3xl border border-green-500/10">إعادة</button>
+              <button id="focus-increase" title="زيادة 5 دقائق" class="py-3 rounded-3xl border border-green-500/10">+5m</button>
+            </div>
+            <div class="mt-3 flex items-center gap-3">
+              <div id="focus-badges" class="flex gap-2 items-center"></div>
+              <div id="focus-sound-toggle" class="text-xs text-slate-400 ml-auto">الصوت: <button id="toggle-sound" class="ml-2 px-2 py-1 rounded bg-[#051114] border border-green-500/10">مُفعّل</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="learn" class="tab-content hidden">
+          <div class="grid gap-6 lg:grid-cols-2">
+            <div class="neon-card p-5 panel">
+              <h3 class="text-xl font-semibold neon-text">أدوات الطلب</h3>
+              <p class="text-sm text-slate-400 mt-2">تابع أذكارك وجدول دراستك.</p>
+              <div class="mt-4 grid gap-3">
+                <label class="flex items-center justify-between rounded-3xl bg-[#041114] border border-green-500/10 p-4"><span>صلاة الفجر</span><input type="checkbox" id="wird-fajr" class="w-5 h-5 accent-green-400" /></label>
+                <label class="flex items-center justify-between rounded-3xl bg-[#041114] border border-green-500/10 p-4"><span>أذكار الصباح</span><input type="checkbox" id="wird-morning" class="w-5 h-5 accent-green-400" /></label>
+                <label class="flex items-center justify-between rounded-3xl bg-[#041114] border border-green-500/10 p-4"><span>ورد القرآن</span><input type="checkbox" id="wird-quran" class="w-5 h-5 accent-green-400" /></label>
+              </div>
+            </div>
+            <div class="neon-card p-5 panel">
+              <h3 class="text-xl font-semibold neon-text">التعليم الذكي</h3>
+              <p class="text-sm text-slate-400 mt-2">سجل مهامك وتابع تقدمك.</p>
+              <div class="mt-4">
+                <input id="todo-title" placeholder="مهمة" class="w-full rounded-3xl bg-[#051114] border border-green-500/10 p-4 text-slate-100" />
+                <button id="todo-add" class="mt-3 w-full rounded-3xl bg-green-400 text-black font-bold py-3 glow-button">أضف مهمة</button>
+                <div id="todo-list" class="mt-4 space-y-3 text-sm text-slate-300"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="settings" class="tab-content hidden">
+          <div class="neon-card p-5 panel">
+            <h3 class="text-xl font-semibold neon-text">الإعدادات</h3>
+            <p class="text-sm text-slate-400 mt-2">احتفظ بنسخة من بياناتك المحلية.</p>
+            <div class="mt-4 grid gap-3 lg:grid-cols-2">
+              <button id="export-data" class="w-full py-3 rounded-3xl bg-gradient-to-r from-green-400 to-yellow-400 text-black font-bold glow-button">تصدير بياناتك</button>
+              <label class="w-full block rounded-3xl border border-green-500/10 p-4 text-center cursor-pointer bg-[#041114]">استيراد ملف
+                <input id="import-file" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+            <button id="install-app" class="mt-4 w-full py-3 rounded-3xl bg-green-400 text-black font-bold glow-button hidden">تثبيت التطبيق على الشاشة الرئيسية</button>
+            <p class="text-xs text-slate-500 mt-4">المنشورات والشات تعمل عبر شبكة GunDB العالمية، والتطبيق يمكن تثبيته كواجهة هاتف.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const stateKey = 'studyhub_personal_state_v1';
+    const state = JSON.parse(localStorage.getItem(stateKey) || '{}');
+    const personal = {
+      name: state.name || 'طالب العلم',
+      xp: state.xp || 0,
+      sessions: state.sessions || 0,
+      wurde: state.wurde || 0,
+      todos: state.todos || []
+    };
+
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.tab-content');
+    tabs.forEach(btn => btn.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active-tab'));
+      btn.classList.add('active-tab');
+      sections.forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(btn.dataset.tab).classList.remove('hidden');
+    }));
+
+    const postTitle = document.getElementById('post-title');
+    const postAuthor = document.getElementById('post-author');
+    const postContent = document.getElementById('post-content');
+    const postsFeed = document.getElementById('posts-feed');
+    const chatFeed = document.getElementById('chat-feed');
+    const chatInput = document.getElementById('chat-input');
+    const todoTitle = document.getElementById('todo-title');
+    const todoList = document.getElementById('todo-list');
+    const aiQuestion = document.getElementById('ai-question');
+    const aiAnswer = document.getElementById('ai-answer');
+
+    postAuthor.value = personal.name;
+
+    function savePersonal() {
+      localStorage.setItem(stateKey, JSON.stringify(personal));
+      document.getElementById('profile-xp').textContent = personal.xp;
+      document.getElementById('profile-sessions').textContent = personal.sessions;
+      document.getElementById('profile-wird').textContent = personal.wurde;
+    }
+    savePersonal();
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[tag]));
+    }
+
+    let gunAvailable = typeof Gun !== 'undefined';
+    let chatRoot, postsRoot;
+    const syncStatus = document.getElementById('sync-status');
+    const installButton = document.getElementById('install-app');
+    let deferredPrompt = null;
+
+    function updateSyncStatus(online) {
+      if (!syncStatus) return;
+      syncStatus.innerHTML = online ? '<i class="fa fa-satellite-dish"></i> متصل بالعالم' : '<i class="fa fa-plug"></i> غير متصل';
+      syncStatus.classList.toggle('text-green-300', online);
+      syncStatus.classList.toggle('text-red-300', !online);
+    }
+
+    if (gunAvailable) {
+      try {
+        const gun = Gun([
+          'https://gun-manhattan.herokuapp.com/gun',
+          'https://gun-gun-us.herokuapp.com/gun',
+          'https://gun-eu.herokuapp.com/gun'
+        ]);
+        chatRoot = gun.get('studyhub_global_chat');
+        postsRoot = gun.get('studyhub_global_posts');
+        updateSyncStatus(true);
+      } catch (e) {
+        gunAvailable = false;
+      }
+    }
+
+    const chatCache = new Set();
+    const postCache = new Set();
+
+    if (!gunAvailable) {
+      const errorBox = document.createElement('div');
+      errorBox.className = 'error-pill p-4 mb-4 rounded-3xl text-sm text-red-200';
+      errorBox.textContent = 'تحذير: لم يتم تحميل GunDB. الشات العالمي والمنشورات قد لا تعمل بدون اتصال بالإنترنت أو إذا تم حظر CDN.';
+      const targetSection = document.querySelector('main .tab-content');
+      if (targetSection) targetSection.prepend(errorBox);
+      updateSyncStatus(false);
+    }
+
+    function addChatMessage(msg, id) {
+      const key = id || msg.localId || `${msg.user}_${msg.ts}`;
+      if (chatCache.has(key)) return;
+      chatCache.add(key);
+      const bubble = document.createElement('div');
+      const isOwn = msg.user === personal.name && msg.type === 'message';
+      bubble.className = 'message-bubble ' + (isOwn ? 'own' : 'other');
+      bubble.innerHTML = `<div class="flex items-center justify-between gap-2 text-xs ${msg.type === 'ai' ? 'text-yellow-300' : 'text-green-300'}"><span>${escapeHtml(msg.user)}</span><span class="message-time">${new Date(msg.ts).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}</span></div><div class="mt-2 text-sm">${escapeHtml(msg.text)}</div>`;
+      chatFeed.appendChild(bubble);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function addPost(post, id) {
+      const key = id || post.localId || `${post.author}_${post.ts}`;
+      if (postCache.has(key)) return;
+      postCache.add(key);
+      const card = document.createElement('div');
+      card.className = 'neon-card p-4 border border-green-500/10';
+      card.innerHTML = `<div class="flex justify-between items-start gap-2"><div class="text-right"><div class="font-bold text-green-300">${escapeHtml(post.title || 'بدون عنوان')}</div><div class="text-xs text-slate-400">${escapeHtml(post.author || 'مجهول')}</div></div><div class="text-xs text-slate-500">${new Date(post.ts).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}</div></div><p class="mt-3 text-sm text-slate-200">${escapeHtml(post.content)}</p>`;
+      postsFeed.prepend(card);
+    }
+
+    if (gunAvailable) {
+      postsRoot.map().on((post, id) => {
+        if (post && post.content) addPost(post, id);
+      });
+      chatRoot.map().on((msg, id) => {
+        if (msg && msg.text) addChatMessage(msg, id);
+      });
+    }
+
+    document.getElementById('publish-post').addEventListener('click', () => {
+      const title = postTitle.value.trim() || 'منشور جديد';
+      const author = postAuthor.value.trim() || personal.name;
+      const content = postContent.value.trim();
+      if (!content) return alert('اكتب محتوى المنشور');
+      const localId = 'localPost_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const post = { title, author, content, ts: Date.now(), localId };
+      if (gunAvailable) postsRoot.set(post);
+      addPost(post, localId);
+      postTitle.value = '';
+      postContent.value = '';
+    });
+
+    document.getElementById('chat-send').addEventListener('click', () => {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const localId = 'localMsg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const msg = { user: personal.name, text, ts: Date.now(), type: 'message', localId };
+      if (gunAvailable) chatRoot.set(msg);
+      addChatMessage(msg, localId);
+      chatInput.value = '';
+    });
+    chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('chat-send').click(); } });
+
+    document.getElementById('ai-ask').addEventListener('click', () => {
+      const question = aiQuestion.value.trim();
+      if (!question) return alert('اكتب مجال النصيحة أو نقطة تريد تحسينها');
+      const answer = getAdviceTip(question);
+      aiAnswer.textContent = answer;
+    });
+
+    const tipStarts = [
+      'اجعل', 'ابدأ', 'ركز على', 'حرص على', 'واظب على', 'نوِّع', 'استخدم', 'حدد', 'حافظ على', 'تنفس قبل',
+      'احفظ', 'سجِّل', 'استعن بـ', 'امنح نفسك', 'رتِّب', 'اشرع في', 'وازن بين', 'ادرس', 'اقسم', 'راجع'
+    ];
+    const tipMessages = [
+      'فقرة صغيرة كل يوم بدلًا من ساعات طويلة مرة واحدة.',
+      'وقتك بين مراجعة وفهم وتطبيق حتى يبقى العلم في القلب.',
+      'الراحة القصيرة بين الجلسات تجعل التركيز أعلى. لا تستعجل.',
+      'قراءة المفاهيم بصوت عالٍ تساعد على تثبيت الحفظ.',
+      'التكرار المنتظم أفضل من الحفظ السريع بلا فهم.',
+      'ضع أهدافًا قابلة للقياس لكل جلسة دراسة.',
+      'أكتب ما حفظته بخط يدك لتثبيت الفهم.',
+      'صمم خطة بسيطة وكن مرنًا معها حسب طاقتك اليومية.',
+      'لا تؤجل البداية، فالبداية هي نصف النجاح.',
+      'احترس من التشتت، وأوقف كل ما يسرق انتباهك أثناء الدراسة.',
+      'النوم الجيد يساعدك على تذكر ما درست.',
+      'المراجعة قبل النوم تجعل المعلومات أكثر ثباتًا.',
+      'قسّم المادة إلى أجزاء صغيرة ثم راجعها بعد ساعات.',
+      'استخدم أسئلة قصيرة بعد كل قسم لتثبت الفهم.',
+      'التعلم بالشرح للآخرين أفضل من حفظك وحدك.',
+      'اجمع بين الدراسة والعبادة لتجعل المطلوب أكثر خُشوعًا.',
+      'اختر مكانًا هادئًا ومضيئًا للدراسة كل يوم.',
+      'اجعل ورقة صغيرة تحتوي على أهم النقاط لكل درس.',
+      'أجعل جهازك جانبًا أثناء الدراسة حتى لا يشتت تركيزك.',
+      'تعلم شيئًا جديدًا، ثم طبقه في مثال عملي.',
+      'المراجعة بعد أسبوع من الحفظ تجعل المعلومة أقوى.',
+      'تعلّم أن تستذكر دون النظر إلى الكتاب قدر الإمكان.',
+      'خصص وقتًا للاستمتاع بعد إنجاز مهمتك الدراسية.',
+      'اجعل هدفك أن تفهم لا أن تحفظ فقط.',
+      'اجعل الكتاب صديقك: اسأل نفسك أسئلة أثناء القراءة.',
+      'كلما قلت الكلمات زادت قوة الفهم.',
+      'استعن بقائد أو صديق لتبادل الملخصات والأفكار.',
+      'اجعل يومك يبدأ بذكر الله قبل أن يبدأ بدروسك.',
+      'خصص ركنًا ثابتًا في المنزل للدراسة فقط.',
+      'احفظ يوميًا من كتاب الله أو الحديث ولو صفحة صغيرة.',
+      'قراءة معاني القرآن تسهل الحفظ والتركيز.',
+      'طوِّر عادة كتابة الملاحظات بخط جميل وواضح.',
+      'أعد قراءة ملاحظاتك بعد أسبوع، ثم بعد شهر.',
+      'لا تترك الأمور لمرة واحدة، فالتكرار هو السر.',
+      'استخدم طريقة البومودورو في كل جلسة دراسية.',
+      'فكر في السبب الذي تدرس من أجله، ولا تنسَه.',
+      'اشرب ماءً قبل الدراسة لتبقى نشيطًا وواضح الذهن.',
+      'أعطِ نفسك مكافأة صغيرة بعد كل إنجاز.',
+      'خذ وقتًا لتقييم ما أنجزت في نهاية اليوم.',
+      'لا تكن صارمًا جدًا مع نفسك، فالتوازن مهم.',
+      'اقرأ هدفك الدراسي قبل أن تبدأ، فهذا يولِّد الحماس.',
+      'اعمل جدولًا أسبوعيًا يعكس أولوياتك الحقيقية.',
+      'اجعل العلم عملًا متّسقًا وليس ضغطًا مفاجئًا.',
+      'استمع إلى درس مفيد ثم راجع المعلومة فورًا.',
+      'اقترب من العلم بقلب خاشع وبنية صالحة.',
+      'اجعل لكل مادة طريقة خاصة بالدراسة لا تخلطها.',
+      'اعتمد على المراجعة الصوتية أحيانًا لتغيير الجو.',
+      'خطط لوقت قصير للمراجعة بعد الظهيرة.',
+      'اكتب قائمة بالمهام اليومية وابدأ بالأهم.',
+      'اختر نقطة تحفيز في بداية كل جلسة دراسة.',
+      'راقب تقدمك يوميًا ولا تنسَ أن تحتفل بالتقدم الصغير.',
+      'لقدراتك حدود، فاحترمها وابدأ من هناك.',
+      'لا تترك الدراسة لتجمع عليك، بل اجعلها خفيفة كل يوم.',
+      'خصص وقتًا لفهم المصطلحات قبل حفظها.',
+      'اجعل كتابك مكانًا للكتابة والتدوين وليس للحفظ فقط.',
+      'تعلم أن تطلب المساعدة إذا تأخرت في فهم نقطة ما.',
+      'طوِّر طريقة حفظ تناسب طبيعتك؛ البعض بالحفظ البصري والآخر بالسمعي.',
+      'ضع ملاحظات في دفتر صغير لتصطحبه معك.',
+      'استخدم اختبارات قصيرة لنفسك بعد الانتهاء.',
+      'لا تهمل الصلوات، فهي تريح النفس وتزيد التركيز.',
+      'اجعل هدفك هو أن يكون العلم نافعًا في حياتك.'
+    ];
+    const adviceTips = tipStarts.flatMap(start => tipMessages.map(msg => `${start} ${msg}`)).slice(0, 120);
+
+    function getAdviceTip(question) {
+      const q = question.toLowerCase();
+      const parseWords = q.replace(/[؟?!،.]/g, ' ').split(/\s+/).filter(Boolean);
+      const has = word => parseWords.some(w => w.includes(word));
+      const categoryTips = [];
+
+      if (has('مذاكرة') || has('درس') || has('امتحان') || has('مراجعة')) {
+        categoryTips.push(
+          'أقسم المادة إلى وحدات صغيرة وراجعها كل يوم لمزيد من الثبات.',
+          'ابدأ بملخص سريع ثم انطلق إلى التفاصيل.',
+          'اقسم وقتك بين الفهم والحفظ والمراجعة، ولا تغفل التطبيق العملي.'
+        );
+      }
+      if (has('تنظيم') || has('خطة') || has('وقت') || has('جدول')) {
+        categoryTips.push(
+          'ضع جدولًا واضحًا تعرف من خلاله ما ستنجزه في كل ساعة.',
+          'حدد أولويات اليوم وابدأ بالمهام التي تحتاج تركيزًا أكبر.',
+          'التنظيم البسيط يمنع التشتت ويجعل يومك أكثر إنتاجية.'
+        );
+      }
+      if (has('قرآن') || has('حديث') || has('فقه') || has('شريعة') || has('دين')) {
+        categoryTips.push(
+          'اقرأ القليل من الكتاب مع تدبر، ثم دوّن الفائدة بأقلامك.',
+          'اجعل حفظك اليومي من القرآن أو الحديث مستمرًا ومطمئنًا.',
+          'التعلم الشرعي يحتاج نية صادقة وهدوء نفس.'
+        );
+      }
+      if (has('تركيز') || has('تشتت') || has('مشتت') || has('ذاكرة')) {
+        categoryTips.push(
+          'اغلق كل مصادر الضوضاء قبل أن تبدأ ودع لنفسك تركيزًا حقيقيًا.',
+          'استخدم تقنية 25/5 بدلاً من الدراسة الطويلة دون توقف.',
+          'خذ نفسًا عميقًا ثم حدد نقطة واحدة تبدأ بها.'
+        );
+      }
+
+      const pool = categoryTips.length ? categoryTips : adviceTips;
+      const answer = pool[Math.floor(Math.random() * pool.length)];
+      return `نصيحة الحكيم: ${answer}`;
+    }
+
+    document.getElementById('todo-add').addEventListener('click', () => {
+      const title = todoTitle.value.trim();
+      if (!title) return alert('أضف مهمة أولاً');
+      personal.todos.push({ title, done: false });
+      renderTodos();
+      savePersonal();
+      todoTitle.value = '';
+    });
+
+    function renderTodos() {
+      todoList.innerHTML = personal.todos.map((todo, index) => `
+        <div class="rounded-3xl bg-[#041114] border border-green-500/10 p-4 flex justify-between gap-3 items-center">
+          <div>
+            <div class="font-semibold text-slate-100">${escapeHtml(todo.title)}</div>
+            <div class="text-xs text-slate-500">${todo.done ? 'مكتمل' : 'قيد التنفيذ'}</div>
+          </div>
+          <button onclick="toggleTodo(${index})" class="px-4 py-2 rounded-3xl bg-green-500/15 text-green-300 text-xs">تبديل</button>
+        </div>
+      `).join('');
+    }
+
+    window.toggleTodo = function(index) {
+      personal.todos[index].done = !personal.todos[index].done;
+      savePersonal();
+      renderTodos();
+    };
+
+    document.getElementById('export-data').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(personal, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'studyhub-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('import-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          Object.assign(personal, imported);
+          savePersonal();
+          renderTodos();
+          alert('تم استيراد البيانات');
+        } catch {
+          alert('فشل استيراد الملف');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    if (installButton) {
+      installButton.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const choiceResult = await deferredPrompt.userChoice;
+        if (choiceResult.outcome === 'accepted') {
+          installButton.classList.add('hidden');
+        }
+        deferredPrompt = null;
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installButton) installButton.classList.remove('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    }
+
+    // Focus timer logic (configurable, badges, neutral sounds)
+    const focusTimeDisplay = document.getElementById('focus-time');
+    const focusMode = document.getElementById('focus-mode');
+    const btnStart = document.getElementById('focus-start');
+    const btnPause = document.getElementById('focus-pause');
+    const btnReset = document.getElementById('focus-reset');
+    const btnInc = document.getElementById('focus-increase');
+    const btnDec = document.getElementById('focus-decrease');
+    const badgesWrap = document.getElementById('focus-badges');
+    const toggleSoundBtn = document.getElementById('toggle-sound');
+
+    personal.focusMinutes = personal.focusMinutes || 0;
+    personal.badges = personal.badges || [];
+    let focusTotalSeconds = (state.focusMinutesDefault || 25) * 60;
+    let focusRemaining = focusTotalSeconds;
+    let focusInterval = null;
+    let soundEnabled = true;
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60).toString().padStart(2, '0');
+      const sec = (s % 60).toString().padStart(2, '0');
+      return `${m}:${sec}`;
+    }
+
+    function refreshFocusUI() {
+      focusTimeDisplay.textContent = formatTime(focusRemaining);
+      focusMode.textContent = focusInterval ? 'قيد التشغيل' : 'وضع التركيز';
+      renderBadges();
+    }
+
+    function playTone(freq = 440, duration = 200) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        g.gain.value = 0.0001;
+        o.connect(g);
+        g.connect(ctx.destination);
+        const now = ctx.currentTime;
+        g.gain.exponentialRampToValueAtTime(0.05, now + 0.02);
+        o.start(now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + duration/1000);
+        o.stop(now + duration/1000 + 0.02);
+      } catch (e) {
+        // ignore audio errors
+      }
+    }
+
+    function renderBadges() {
+      badgesWrap.innerHTML = '';
+      if (personal.badges.includes('ساعة تركيز')) {
+        const b = document.createElement('div');
+        b.className = 'px-3 py-1 rounded-full bg-green-500/20 border border-green-500 text-green-300 text-xs';
+        b.textContent = 'بادج: ساعة تركيز ✅';
+        badgesWrap.appendChild(b);
+      }
+    }
+
+    btnInc.addEventListener('click', () => {
+      focusTotalSeconds = Math.min(120*60, focusTotalSeconds + 5*60);
+      focusRemaining = focusTotalSeconds;
+      refreshFocusUI();
+    });
+    btnDec.addEventListener('click', () => {
+      focusTotalSeconds = Math.max(5*60, focusTotalSeconds - 5*60);
+      focusRemaining = focusTotalSeconds;
+      refreshFocusUI();
+    });
+
+    btnStart.addEventListener('click', () => {
+      if (focusInterval) return;
+      playTone(660, 180); // start beep
+      focusInterval = setInterval(() => {
+        focusRemaining -= 1;
+        if (focusRemaining <= 0) {
+          clearInterval(focusInterval);
+          focusInterval = null;
+          // award minutes
+          const minutesDone = Math.round(focusTotalSeconds / 60);
+          personal.focusMinutes = (personal.focusMinutes || 0) + minutesDone;
+          // award badge for first hour
+          if (personal.focusMinutes >= 60 && !personal.badges.includes('ساعة تركيز')) {
+            personal.badges.push('ساعة تركيز');
+            alert('مبروك! حصلت على بادج: ساعة تركيز');
+          }
+          savePersonal();
+          playTone(440, 400); // finish tone
+          focusRemaining = focusTotalSeconds;
+        }
+        refreshFocusUI();
+      }, 1000);
+      refreshFocusUI();
+    });
+
+    btnPause.addEventListener('click', () => {
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        playTone(520, 120);
+      }
+      refreshFocusUI();
+    });
+
+    btnReset.addEventListener('click', () => {
+      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+      focusRemaining = focusTotalSeconds;
+      refreshFocusUI();
+    });
+
+    toggleSoundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      toggleSoundBtn.textContent = soundEnabled ? 'مُفعّل' : 'موقوف';
+    });
+
+    // initialize UI
+    focusRemaining = focusTotalSeconds;
+    refreshFocusUI();
+
+    renderTodos();
+    savePersonal();
+  </script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مركز الدراسة الإسلامية والأكاديمية - Mega Study Hub</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GunDB CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+  <!-- PeerJS (optional, kept for compatibility) -->
+  <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Cairo Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#090D10;
+      --neon: #00FF66;
+      --focus: #FFCC00;
+      --muted: #96A0A8;
+      --card: #0f1620;
+    }
+    html,body{height:100%;background:var(--bg);font-family:'Cairo',sans-serif;color:#E6EEF3}
+    /* Neon glow */
+    .neon{box-shadow:0 0 16px rgba(0,255,102,0.12),0 0 40px rgba(0,255,102,0.06);border:1px solid rgba(0,255,102,0.12)}
+    .glow-text{color:var(--neon);text-shadow:0 0 8px rgba(0,255,102,0.2)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);backdrop-filter:blur(6px)}
+    .btn-neon{background:linear-gradient(90deg,#111 0%, rgba(0,0,0,0.6)100%);border:1px solid var(--neon);box-shadow:0 0 12px rgba(0,255,102,0.12);color:var(--neon)}
+    .grid-bg{background-image:linear-gradient(0deg, rgba(255,255,255,0.01) 1px, transparent 1px);background-size: 40px 40px}
+    textarea, input, select{background:#071018;border:1px solid rgba(255,255,255,0.03);color:#E6EEF3}
+    .muted{color:var(--muted)}
+    .rounded-lg{border-radius:10px}
+    /* Flashcard flip */
+    .flip-card{perspective:1000px}
+    .flip-inner{transition:transform 0.6s;transform-style:preserve-3d}
+    .flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+    .flip-face{backface-visibility:hidden;position:absolute;top:0;left:0;width:100%;height:100%}
+    .flip-back{transform:rotateY(180deg)}
+    /* small helpers */
+    .tiny{font-size:12px}
+  </style>
+</head>
+<body class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+  <!-- Sidebar -->
+  <aside class="lg:col-span-2 p-4 sticky top-0 h-screen card neon grid gap-4">
+    <div class="text-center">
+      <div class="text-xl font-bold glow-text">مركز الدراسة</div>
+      <div class="text-xs muted">Islamic & Academic Mega Study Hub</div>
+    </div>
+
+    <nav class="mt-4 space-y-2">
+      <button class="w-full text-right p-3 rounded-lg hover:bg-white/2 nav-btn" data-target="feed">ساحة المقالات</button>
+      <button class="w-full text-right p-3 rounded-lg hover:bg-white/2 nav-btn" data-target="focus">محراب التركيز</button>
+      <button class="w-full text-right p-3 rounded-lg hover:bg-white/2 nav-btn" data-target="sharia">مجموعة الشريعة</button>
+      <button class="w-full text-right p-3 rounded-lg hover:bg-white/2 nav-btn" data-target="academic">الأدوات الأكاديمية</button>
+      <button class="w-full text-right p-3 rounded-lg hover:bg-white/2 nav-btn" data-target="dashboard">لوحة المتابعة</button>
+      <button class="w-full text-right p-3 rounded-lg hover:bg-white/2 nav-btn" data-target="settings">الإعدادات</button>
+    </nav>
+
+    <div class="mt-auto text-center tiny muted">
+      <div>حقوقك محفوظة محلياً، المشاركات تتزامن عبر شبكة GunDB</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="lg:col-span-10 p-6 overflow-y-auto grid gap-6">
+    <!-- Top Profile / XP -->
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-green-400 to-yellow-400 flex items-center justify-center text-black font-bold text-xl">م</div>
+        <div>
+          <div class="text-lg font-bold" id="user-name">مالك مصطفى</div>
+          <div class="tiny muted">المستوى: <span id="user-level">1</span> • XP: <span id="user-xp">0</span></div>
+        </div>
+      </div>
+      <div class="w-1/3">
+        <div class="tiny muted mb-1">تقدم المستوى</div>
+        <div class="w-full h-4 bg-black/30 rounded-full relative overflow-hidden card neon">
+          <div id="xp-bar" style="width:0%" class="h-full bg-gradient-to-r from-green-400 to-yellow-400"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sections -->
+    <section id="feed" class="section card p-4 grid gap-4">
+      <h2 class="text-xl font-bold glow-text">ساحة المقالات العامة - Global Knowledge Ink</h2>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="col-span-1 p-4 card">
+          <h3 class="font-bold">أنشئ منشوراً</h3>
+          <input id="post-title" placeholder="العنوان" class="w-full p-2 mt-2 rounded-lg" />
+          <input id="post-author" placeholder="اسم الكاتب" class="w-full p-2 mt-2 rounded-lg" value="مالك مصطفى" />
+          <select id="post-cat" class="w-full p-2 mt-2 rounded-lg">
+            <option value="شرعي">شرعي</option>
+            <option value="دنيوي">دنيوي</option>
+          </select>
+          <textarea id="post-content" rows="6" placeholder="نص المنشور..." class="w-full p-2 mt-2 rounded-lg"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button id="post-publish" class="px-4 py-2 rounded-lg btn-neon">نشر للجميع</button>
+            <button id="post-clear" class="px-4 py-2 rounded-lg border">مسح</button>
+          </div>
+        </div>
+        <div class="lg:col-span-2 p-4 card grid gap-4">
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold">التغذية الحية</h3>
+            <div class="tiny muted">مزامنة فورية عبر شبكة GunDB</div>
+          </div>
+          <div id="global-feed" class="space-y-3 overflow-y-auto" style="max-height:420px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="focus" class="section card p-4 hidden grid gap-4">
+      <h2 class="text-xl font-bold glow-text">محراب التركيز - Focus Core</h2>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 p-4 card grid gap-4">
+          <div class="flex items-center justify-center">
+            <!-- Circular timer visual -->
+            <div id="timer-visual" class="w-56 h-56 rounded-full grid place-items-center neon card">
+              <div class="text-3xl font-bold" id="timer-display">25:00</div>
+              <div class="tiny muted mt-2" id="timer-mode">تركيز</div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 justify-center">
+            <button id="timer-start" class="px-4 py-2 rounded-lg btn-neon">ابدأ</button>
+            <button id="timer-pause" class="px-4 py-2 rounded-lg border">توقف</button>
+            <button id="timer-reset" class="px-4 py-2 rounded-lg border">إعادة</button>
+          </div>
+
+          <div id="anti-distraction" class="p-3 mt-4 rounded-lg bg-black/60 hidden">يا طالب العلم، اصبر صبراً جميلاً — ركز الآن ولا تشتت.</div>
+        </div>
+
+        <div class="p-4 card">
+          <h3 class="font-bold">أصوات محيطة</h3>
+          <div class="mt-3 space-y-2">
+            <label class="flex items-center justify-between"><span>صوت المطر</span><input type="checkbox" id="sound-rain"></label>
+            <label class="flex items-center justify-between"><span>White Noise</span><input type="checkbox" id="sound-white"></label>
+            <label class="flex items-center justify-between"><span>تلاوة خاشعة</span><input type="checkbox" id="sound-quran"></label>
+            <input type="range" id="sound-vol" min="0" max="100" value="50">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sharia" class="section card p-4 hidden grid gap-4">
+      <h2 class="text-xl font-bold glow-text">مجموعة الشريعة - Sharia Study Kit</h2>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="p-4 card">
+          <h3 class="font-bold">التسميع الصوتي (مقارنة)</h3>
+          <textarea id="stt-text" rows="6" placeholder="الصق المتن هنا..." class="w-full p-2 rounded-lg"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button id="stt-start" class="px-3 py-2 rounded-lg btn-neon">🎙️ ابدأ</button>
+            <button id="stt-stop" class="px-3 py-2 rounded-lg border">⏹️ إيقاف</button>
+          </div>
+          <div id="stt-result" class="mt-3 tiny muted"></div>
+        </div>
+
+        <div class="p-4 card">
+          <h3 class="font-bold">مُختبر المتون</h3>
+          <textarea id="mutoon-input" rows="6" placeholder="الصق المتن..." class="w-full p-2 rounded-lg"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button id="mutoon-run" class="px-3 py-2 rounded-lg btn-neon">إخفاء واختبار</button>
+            <button id="mutoon-reset" class="px-3 py-2 rounded-lg border">إعادة</button>
+          </div>
+          <div id="mutoon-test" class="mt-3"></div>
+        </div>
+
+        <div class="p-4 card">
+          <h3 class="font-bold">ميزان الورد اليومي</h3>
+          <div class="grid gap-2 mt-3">
+            <label class="flex items-center justify-between"><span>صلاة الفجر</span><input type="checkbox" data-wird="fajr"></label>
+            <label class="flex items-center justify-between"><span>أذكار الصباح</span><input type="checkbox" data-wird="morning"></label>
+            <label class="flex items-center justify-between"><span>أذكار المساء</span><input type="checkbox" data-wird="evening"></label>
+            <label class="flex items-center justify-between"><span>ورد القرآن</span><input type="checkbox" data-wird="quran"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="academic" class="section card p-4 hidden grid gap-4">
+      <h2 class="text-xl font-bold glow-text">الأدوات الأكاديمية - Academic Suite</h2>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="p-4 card">
+          <h3 class="font-bold">قوائم مهام ذكية</h3>
+          <input id="todo-subject" placeholder="المادة" class="w-full p-2 rounded-lg mt-2" />
+          <input id="todo-task" placeholder="المهمة" class="w-full p-2 rounded-lg mt-2" />
+          <div class="flex gap-2 mt-2">
+            <button id="todo-add" class="px-3 py-2 rounded-lg btn-neon">أضف</button>
+            <button id="todo-clear" class="px-3 py-2 rounded-lg border">تفريغ</button>
+          </div>
+          <div id="todo-list" class="mt-3 tiny muted"></div>
+        </div>
+
+        <div class="p-4 card lg:col-span-2">
+          <h3 class="font-bold">بطاقات 3D (أنكي)</h3>
+          <div class="grid lg:grid-cols-3 gap-3" id="flashcard-grid"></div>
+          <div class="mt-3 grid lg:grid-cols-3 gap-2">
+            <input id="card-q" placeholder="السؤال" class="p-2 rounded-lg" />
+            <input id="card-a" placeholder="الإجابة" class="p-2 rounded-lg" />
+            <button id="card-add" class="px-3 py-2 rounded-lg btn-neon">إنشاء</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard" class="section card p-4 hidden grid gap-4">
+      <h2 class="text-xl font-bold glow-text">لوحة المتابعة & Gamification</h2>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="p-4 card">
+          <h3 class="font-bold">الملف الشخصي</h3>
+          <div class="mt-3 tiny muted">الاسم: <span id="profile-name">مالك مصطفى</span></div>
+          <div class="tiny muted">المستوى: <span id="profile-level">1</span></div>
+          <div class="tiny muted">XP: <span id="profile-xp">0</span></div>
+        </div>
+        <div class="p-4 card">
+          <h3 class="font-bold">إحصاءات التركيز</h3>
+          <div class="mt-3 tiny muted">جلسات اليوم: <span id="stat-sessions">0</span></div>
+          <div class="tiny muted">دقائق اليوم: <span id="stat-minutes">0</span></div>
+        </div>
+        <div class="p-4 card">
+          <h3 class="font-bold">شجرة المهارات الشرعية</h3>
+          <div id="skill-tree" class="mt-3 grid gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section card p-4 hidden grid gap-4">
+      <h2 class="text-xl font-bold glow-text">النسخ الاحتياطية والاستيراد</h2>
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="p-4 card">
+          <h3 class="font-bold">تصدير بياناتك المحلية</h3>
+          <button id="export-local" class="mt-3 px-3 py-2 rounded-lg btn-neon">تصدير</button>
+        </div>
+        <div class="p-4 card">
+          <h3 class="font-bold">استيراد ملف النسخة الاحتياطية</h3>
+          <input type="file" id="import-file" class="mt-3" accept="application/json" />
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center tiny muted p-4">مصمم لمنهجيات الدراسة الحديثة — يعمل بالكامل من جهة العميل</footer>
+  </main>
+
+  <script>
+    /***********************
+      Single-file Mega Study Hub
+      - Uses GunDB for global posts
+      - Uses localStorage for personal data
+    ***********************/
+
+    // ---------- Utilities ----------
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    // ---------- App State (localStorage) ----------
+    const defaultState = {
+      name: 'مالك مصطفى',
+      level:1, xp:0, sessionsToday:0, minutesToday:0,
+      wird: {},
+      todos: [],
+      flashcards: [],
+      skillTree: [
+        {id:'s1', title:'مقدمات الفقه', lvl:1, done:false},
+        {id:'s2', title:'مصطلح الحديث', lvl:1, done:false},
+        {id:'s3', title:'علوم القرآن', lvl:2, done:false},
+        {id:'s4', title:'أصول الفقه', lvl:2, done:false},
+        {id:'s5', title:'فقه مقارن', lvl:3, done:false}
+      ]
+    };
+    const storageKey = 'megaStudyHub_local_v1';
+    let state = JSON.parse(localStorage.getItem(storageKey) || 'null') || defaultState;
+    function saveState(){ localStorage.setItem(storageKey, JSON.stringify(state)); updateProfileUI(); }
+
+    function updateProfileUI(){
+      $('#user-name').textContent = state.name || 'مالك مصطفى';
+      $('#user-level').textContent = state.level || 1;
+      $('#user-xp').textContent = state.xp || 0;
+      const pct = Math.min(100, (state.xp % 1000) / 10 );
+      $('#xp-bar').style.width = pct + '%';
+      $('#profile-name').textContent = state.name;
+      $('#profile-level').textContent = state.level;
+      $('#profile-xp').textContent = state.xp;
+    }
+    updateProfileUI();
+
+    // ---------- GunDB Setup (global feed) ----------
+    const gun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
+    const postsNode = gun.get('study_hub_global_posts');
+
+    function renderPost(p){
+      const el = document.createElement('div');
+      el.className = 'p-3 rounded-lg neon card';
+      el.innerHTML = `
+        <div class="flex justify-between items-start">
+          <div><strong>${escapeHtml(p.title||'بدون عنوان')}</strong> <div class="tiny muted">${escapeHtml(p.author||'مجهول')}</div></div>
+          <div class="tiny muted">${new Date(p.ts||Date.now()).toLocaleString('ar-EG')}</div>
+        </div>
+        <div class="mt-2">${escapeHtml(p.content||'')}</div>
+        <div class="mt-3 flex gap-2">
+          <button class="like-btn px-3 py-1 rounded-lg" data-id="${p._id || p.ts}">دعاء للكاتب ❤️ <span class="like-count">${p.likes||0}</span></button>
+        </div>
+      `;
+      return el;
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return s.replace(/[&"'<>]/g, function(m){return {'&':'&amp;','"':'&quot;',"'":"&#39;",'<':'&lt;','>':'&gt;'}[m];}); }
+
+    // Listen live from GunDB
+    postsNode.map().on((data, key) => {
+      if(!data) return;
+      // normalize
+      const p = Object.assign({}, data, {_id:key});
+      // find existing
+      const feed = $('#global-feed');
+      // remove old element if exists
+      const old = feed.querySelector(`[data-id='${p._id}']`);
+      if(old) old.remove();
+      const el = renderPost(p);
+      el.setAttribute('data-id', p._id);
+      feed.prepend(el);
+
+      // attach like handler
+      el.querySelector('.like-btn').addEventListener('click', ()=>{
+        // increment using Gun atomic put
+        const likesNode = postsNode.get(p._id).get('likes');
+        likesNode.once((val)=>{
+          const now = (val||0)+1; likesNode.put(now);
+        });
+      });
+    });
+
+    // Publish post
+    $('#post-publish').addEventListener('click', ()=>{
+      const title = $('#post-title').value.trim();
+      const author = $('#post-author').value.trim() || state.name;
+      const cat = $('#post-cat').value;
+      const content = $('#post-content').value.trim();
+      if(!content) return alert('اكتب محتوى المنشور');
+      const obj = {title, author, cat, content, ts: Date.now(), likes:0};
+      // push: use a unique key
+      const key = 'post_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+      postsNode.get(key).put(obj);
+      $('#post-title').value=''; $('#post-content').value='';
+    });
+
+    $('#post-clear').addEventListener('click', ()=>{ $('#post-title').value=''; $('#post-content').value=''; });
+
+    // ---------- Timer (Pomodoro) ----------
+    let timer = {mode:'focus', timeLeft:25*60, running:false, interval:null};
+    function renderTimer(){
+      const m = Math.floor(timer.timeLeft/60); const s = timer.timeLeft%60;
+      $('#timer-display').textContent = String(m).padStart(2,'0')+ ':' + String(s).padStart(2,'0');
+      $('#timer-mode').textContent = timer.mode === 'focus'? 'تركيز' : 'راحة قصيرة';
+    }
+    renderTimer();
+
+    $('#timer-start').addEventListener('click', ()=>{
+      if(timer.running) return; timer.running=true; $('#anti-distraction').classList.remove('hidden');
+      timer.interval = setInterval(()=>{
+        timer.timeLeft--;
+        if(timer.timeLeft<=0){
+          clearInterval(timer.interval); timer.running=false; timer.timeLeft = (timer.mode==='focus'?25*60:5*60);
+          // reward
+          if(timer.mode==='focus'){ state.xp+=100; state.sessionsToday++; state.minutesToday +=25; saveState(); }
+          renderTimer(); $('#anti-distraction').classList.add('hidden'); alert('انتهت الجلسة');
+        }
+        renderTimer();
+      },1000);
+    });
+    $('#timer-pause').addEventListener('click', ()=>{ if(timer.interval) clearInterval(timer.interval); timer.running=false; $('#anti-distraction').classList.add('hidden'); });
+    $('#timer-reset').addEventListener('click', ()=>{ if(timer.interval) clearInterval(timer.interval); timer.running=false; timer.timeLeft = (timer.mode==='focus'?25*60:5*60); renderTimer(); $('#anti-distraction').classList.add('hidden'); });
+
+    // ambient audio
+    const audio = {rain:new Audio(), white:new Audio(), quran:new Audio()};
+    audio.rain.src='https://cdn.simplecast.com/audio/some-rain.mp3'; audio.rain.loop=true; audio.white.src='https://cdn.freesound.org/some-white.mp3'; audio.white.loop=true; audio.quran.src='https://cdn.quran.example/sample.mp3'; audio.quran.loop=true;
+    $('#sound-rain').addEventListener('change',(e)=> e.target.checked? audio.rain.play() : audio.rain.pause());
+    $('#sound-white').addEventListener('change',(e)=> e.target.checked? audio.white.play() : audio.white.pause());
+    $('#sound-quran').addEventListener('change',(e)=> e.target.checked? audio.quran.play() : audio.quran.pause());
+
+    // ---------- Sharia STT (SpeechRecognition) ----------
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let sttRec = null;
+    if(SpeechRecognition){ sttRec = new SpeechRecognition(); sttRec.lang='ar-SA'; sttRec.interimResults=false; sttRec.maxAlternatives=1; }
+
+    $('#stt-start').addEventListener('click', ()=>{
+      if(!sttRec) return alert('الاستماع غير مدعوم في متصفحك');
+      const ref = $('#stt-text').value || '';
+      sttRec.start(); $('#stt-result').textContent='استمع...';
+      sttRec.onresult = (e)=>{ const spoken = e.results[0][0].transcript; compareWords(spoken, ref); }
+;    });
+    $('#stt-stop').addEventListener('click', ()=>{ if(sttRec) sttRec.stop(); $('#stt-result').textContent='توقف'; });
+
+    function compareWords(spoken, ref){
+      const norm = s => (s||'').replace(/[^\p{L}\p{N}\s]+/gu,'').toLowerCase();
+      const sWords = norm(spoken).split(/\s+/).filter(Boolean);
+      const rWords = norm(ref).split(/\s+/).filter(Boolean);
+      const container = $('#stt-result'); container.innerHTML='';
+      rWords.forEach(w=>{
+        const found = sWords.includes(w);
+        const span = document.createElement('span'); span.textContent = w + ' '; span.style.color = found? 'var(--neon)':'#FF6B6B'; container.appendChild(span);
+      });
+    }
+
+    // ---------- Mutoon tester ----------
+    $('#mutoon-run').addEventListener('click', ()=>{
+      const text = $('#mutoon-input').value.trim(); if(!text) return alert('الصق المتن');
+      const words = text.split(/\s+/);
+      const numHide = Math.ceil(words.length*0.3);
+      const hideIdx = new Set(); while(hideIdx.size < numHide) hideIdx.add(Math.floor(Math.random()*words.length));
+      const out = document.createElement('div');
+      words.forEach((w,i)=>{ if(hideIdx.has(i)){ const inp=document.createElement('input'); inp.style.width='8ch'; inp.className='p-1 mr-1 bg-black text-white border rounded'; out.appendChild(inp);} else { const span=document.createElement('span'); span.textContent=w+' '; out.appendChild(span);} });
+      $('#mutoon-test').innerHTML=''; $('#mutoon-test').appendChild(out);
+    });
+    $('#mutoon-reset').addEventListener('click', ()=>{ $('#mutoon-test').innerHTML=''; });
+
+    // ---------- Wird tracker ----------
+    $$('[data-wird]').forEach(chk=>{ chk.checked = state.wird[chk.dataset.wird] || false; chk.addEventListener('change', ()=>{ state.wird[chk.dataset.wird]=chk.checked; if(chk.checked) { state.xp +=30; } saveState(); }); });
+
+    // ---------- Todos ----------
+    $('#todo-add').addEventListener('click', ()=>{
+      const subj = $('#todo-subject').value.trim(); const task = $('#todo-task').value.trim(); if(!task) return; state.todos.push({id:Date.now(),subj,task,done:false}); saveState(); renderTodos(); $('#todo-task').value='';
+    });
+    $('#todo-clear').addEventListener('click', ()=>{ state.todos=[]; saveState(); renderTodos(); });
+    function renderTodos(){ const list = $('#todo-list'); list.innerHTML=''; state.todos.forEach(t=>{ const div=document.createElement('div'); div.className='p-2 border-b tiny muted'; div.innerHTML=`<input type=checkbox ${t.done?'checked':''} data-id="${t.id}"> <strong>${escapeHtml(t.subj)}</strong> - ${escapeHtml(t.task)}`; list.appendChild(div); div.querySelector('input').addEventListener('change', e=>{ t.done=e.target.checked; if(t.done) state.xp+=10; saveState(); renderTodos(); }); }); }
+    renderTodos();
+
+    // ---------- Flashcards ----------
+    $('#card-add').addEventListener('click', ()=>{
+      const q = $('#card-q').value.trim(); const a = $('#card-a').value.trim(); if(!q||!a) return; state.flashcards.push({id:Date.now(),q,a}); saveState(); renderFlashcards(); $('#card-q').value=''; $('#card-a').value='';
+    });
+    function renderFlashcards(){ const grid=$('#flashcard-grid'); grid.innerHTML=''; state.flashcards.forEach(c=>{ const div=document.createElement('div'); div.className='flip-card relative p-2'; div.style.height='150px'; div.innerHTML = `<div class="flip-inner card relative h-full rounded-lg p-3"><div class="flip-face card p-3"> <strong>Q</strong><div class='mt-2'>${escapeHtml(c.q)}</div></div><div class="flip-face flip-back card p-3"> <strong>A</strong><div class='mt-2'>${escapeHtml(c.a)}</div></div></div>`; div.addEventListener('click',()=>{ div.classList.toggle('flipped'); }); grid.appendChild(div); }); }
+    renderFlashcards();
+
+    // ---------- Skill Tree ----------
+    function renderSkillTree(){ const el = $('#skill-tree'); el.innerHTML=''; state.skillTree.forEach(s=>{ const d=document.createElement('div'); d.className='p-2 border rounded flex justify-between items-center'; d.innerHTML=`<div>${escapeHtml(s.title)}</div><div><input type=checkbox ${s.done?'checked':''}></div>`; d.querySelector('input').addEventListener('change', e=>{ s.done=e.target.checked; saveState(); renderSkillTree(); }); el.appendChild(d); }); }
+    renderSkillTree();
+
+    // ---------- Dashboard stats ----------
+    function updateStats(){ $('#stat-sessions').textContent = state.sessionsToday || 0; $('#stat-minutes').textContent = state.minutesToday || 0; }
+    updateStats();
+
+    // ---------- Settings: export/import ----------
+    $('#export-local').addEventListener('click', ()=>{
+      const data = JSON.stringify(state, null, 2); const blob = new Blob([data], {type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='mega-study-backup.json'; a.click(); URL.revokeObjectURL(url);
+    });
+    $('#import-file').addEventListener('change', (e)=>{
+      const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=(ev)=>{ try{ state = JSON.parse(ev.target.result); saveState(); renderTodos(); renderFlashcards(); renderSkillTree(); updateStats(); alert('تم استيراد البيانات'); }catch(err){ alert('خطأ في الملف'); }}; r.readAsText(f);
+    });
+
+    // ---------- Navigation ----------
+    $$('.nav-btn').forEach(b=>b.addEventListener('click', ()=>{ $$('.section').forEach(s=>s.classList.add('hidden')); const t=b.dataset.target; if($('#'+t)) $('#'+t).classList.remove('hidden'); }));
+    // default show feed
+    document.querySelector('.nav-btn[data-target="feed"]').click();
+
+    // sync initial UI
+    saveState();
+
+  </script>
+</body>
+</html>

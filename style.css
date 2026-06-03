@@ -1,0 +1,420 @@
+/* ============================
+   CUSTOM CSS FOR ISLAMIC STUDY HUB
+   ============================ */
+
+/* Smooth Transitions */
+* {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1f26;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #39FF14;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #52ff4d;
+    box-shadow: 0 0 10px #39FF14;
+}
+
+/* Toggle Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #2a3038;
+    transition: 0.4s;
+    border-radius: 24px;
+    border: 1px solid #404854;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 2px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #39FF14;
+    box-shadow: 0 0 10px #39FF14;
+    border-color: #52ff4d;
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+/* Tab Content */
+.tab-content {
+    animation: fadeIn 0.4s ease-in;
+}
+
+.tab-content.hidden {
+    display: none;
+}
+
+/* Tab Navigation */
+.nav-btn {
+    color: #9CA3AF;
+}
+
+.nav-btn.active {
+    color: #39FF14;
+    background-color: #1a1f26;
+    border-right: 3px solid #39FF14;
+    box-shadow: inset -4px 0 15px #39FF14/20;
+}
+
+.nav-btn:hover:not(.active) {
+    color: #D1D5DB;
+}
+
+.sharia-subtab {
+    color: #9CA3AF;
+    border-color: transparent;
+}
+
+.sharia-subtab.active {
+    color: #39FF14;
+    border-color: #39FF14;
+}
+
+.sharia-subtab-content {
+    animation: fadeIn 0.4s ease-in;
+}
+
+.sharia-subtab-content.hidden {
+    display: none;
+}
+
+/* Channel Buttons */
+.channel-btn {
+    color: #9CA3AF;
+}
+
+.channel-btn.active {
+    color: white;
+    background-color: #39FF14;
+    color: #0B0F12;
+    box-shadow: 0 0 15px #39FF14;
+}
+
+/* Mode Buttons */
+.mode-btn.active {
+    box-shadow: 0 0 20px #FBBF24 !important;
+    border-color: #FBBF24 !important;
+}
+
+/* Flashcard Flip Animation */
+.flashcard {
+    perspective: 1000px;
+    cursor: pointer;
+    height: 250px;
+}
+
+.flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+}
+
+.flashcard.flipped .flashcard-inner {
+    transform: rotateY(180deg);
+}
+
+.flashcard-front,
+.flashcard-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+    border-radius: 1rem;
+    border: 1px solid #404854;
+}
+
+.flashcard-front {
+    background-color: #1a1f26;
+    color: #FBBF24;
+}
+
+.flashcard-back {
+    background-color: #1a1f26;
+    color: #39FF14;
+    transform: rotateY(180deg);
+}
+
+/* Glow Effects */
+.glow-green {
+    box-shadow: 0 0 20px #39FF14, 0 0 10px #39FF14;
+}
+
+.glow-yellow {
+    box-shadow: 0 0 20px #FBBF24, 0 0 10px #FBBF24;
+}
+
+.text-glow {
+    text-shadow: 0 0 10px currentColor;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse-glow {
+    0%,
+    100% {
+        box-shadow: 0 0 20px #39FF14, 0 0 10px #39FF14;
+    }
+    50% {
+        box-shadow: 0 0 30px #39FF14, 0 0 20px #39FF14;
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes bounce-soft {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+.animate-pulse-glow {
+    animation: pulse-glow 2s infinite;
+}
+
+.animate-slide-in {
+    animation: slideIn 0.4s ease-out;
+}
+
+.animate-bounce-soft {
+    animation: bounce-soft 1s ease-in-out;
+}
+
+/* Message Bubble */
+.message-bubble {
+    animation: slideIn 0.3s ease-out;
+    max-width: 80%;
+}
+
+.message-bubble.own {
+    background-color: #10B981;
+    color: white;
+    border-radius: 20px 20px 5px 20px;
+    margin-right: auto;
+}
+
+.message-bubble.other {
+    background-color: #2a3038;
+    color: #E5E7EB;
+    border-radius: 20px 20px 20px 5px;
+    margin-left: auto;
+}
+
+.message-time {
+    font-size: 0.7rem;
+    opacity: 0.7;
+    margin-top: 4px;
+}
+
+/* Progress Bar Glow */
+.progress-bar-glow {
+    box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+}
+
+/* Leaderboard Row Hover */
+.leaderboard-row:hover {
+    background-color: #2a3038;
+}
+
+.leaderboard-row.user-row {
+    background-color: rgba(57, 255, 20, 0.1);
+    border: 1px solid #39FF14;
+}
+
+/* Input Focus State */
+input:focus,
+textarea:focus {
+    outline: none;
+    border-color: #39FF14 !important;
+    box-shadow: 0 0 15px rgba(57, 255, 20, 0.3) !important;
+}
+
+/* Button Hover Effects */
+button:not(.nav-btn):not(.mode-btn):not(.sharia-subtab):not(.channel-btn):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Loader Spinner */
+.spinner {
+    border: 3px solid #2a3038;
+    border-top: 3px solid #39FF14;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Online Indicator */
+.online-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #39FF14;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #39FF14;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+    .tab-content {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .message-bubble {
+        max-width: 95%;
+    }
+
+    .nav-btn.active {
+        border-right: none;
+        border-bottom: 3px solid #39FF14;
+    }
+
+    .chat-window {
+        min-height: 52vh;
+    }
+}
+
+.tab-btn {
+    border: 1px solid rgba(57, 255, 20, 0.12);
+    background-color: rgba(4, 18, 13, 0.75);
+    color: #cbd5e1;
+}
+
+.tab-btn.active-tab {
+    color: #39FF14;
+    border-color: #39FF14;
+    box-shadow: inset 0 0 12px rgba(57, 255, 20, 0.18);
+}
+
+#install-app {
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+#install-app:hover {
+    transform: translateY(-1px);
+    background-color: #22c55e;
+}
+
+/* Utility Classes */
+.text-right {
+    text-align: right;
+}
+
+.border-glow {
+    border-color: #39FF14;
+    box-shadow: 0 0 15px #39FF14/30;
+}
+
+.glow-panel {
+    background: rgba(2, 10, 13, 0.9);
+    border: 1px solid rgba(57, 255, 20, 0.12);
+    box-shadow: inset 0 0 45px rgba(57, 255, 20, 0.08), 0 0 20px rgba(57, 255, 20, 0.1);
+}
+
+.bg-neon {
+    background-color: #39FF14;
+    color: #0B0F12;
+}
+
+.text-neon {
+    color: #39FF14;
+    text-shadow: 0 0 5px #39FF14;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
